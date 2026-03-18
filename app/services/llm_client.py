@@ -6,7 +6,8 @@ import logging
 import asyncio
 from typing import List, Dict, Optional
 from datetime import datetime
-from google import genai
+
+import requests
 
 from app.config import settings
 
@@ -84,7 +85,8 @@ class LLMClient:
     
     def __init__(self):
         self.api_key = settings.LLM_API_KEY
-        self.model_name = os.getenv('LLM_MODEL_NAME', 'gemini-2.0-flash-exp').strip().strip('"')
+        self.model_name = os.getenv('LLM_MODEL_NAME', 'mistral-small').strip().strip('"')
+        self.api_url = os.getenv('LLM_API_URL', 'https://api.mistral.ai/v1/chat/completions')
     
     async def analyze(self, sector: str, snippets: List[Dict[str, str]]) -> str:
         """
@@ -98,22 +100,21 @@ class LLMClient:
             Markdown formatted analysis report
         """
         if not self.api_key:
-            logger.warning("GEMINI_API_KEY is not configured")
+            logger.warning("MISTRAL_API_KEY is not configured")
             return "Unable to perform analysis. API key is not configured."
-        
+
         if not self.model_name:
             logger.warning("LLM_MODEL_NAME is not configured")
             return "Unable to perform analysis. Model name is not configured."
-        
-        # Build prompt and call Gemini API
+
         prompt = self._build_prompt(sector, snippets)
-        
+
         try:
-            result = await self._call_gemini(prompt)
+            result = await self._call_mistral(prompt)
             save_analysis_report(result, f"{sector}_sector_report_by_{self.model_name}.md")
             return result
         except Exception as e:
-            logger.error("Gemini call failed: %s", e, exc_info=True)
+            logger.error("Mistral call failed: %s", e, exc_info=True)
             return f"Unable to perform analysis. Error: {str(e)}"
     
     def _build_prompt(self, sector: str, snippets: List[Dict[str, str]]) -> str:
@@ -137,22 +138,30 @@ class LLMClient:
         
         return prompt
     
-    async def _call_gemini(self, prompt: str) -> str:
-        """Call the Gemini API asynchronously"""
-        
-        def sync_generate():
-            client = genai.Client(api_key=self.api_key)
-            response = client.models.generate_content(
-                model=self.model_name,
-                contents=prompt,
-            )
-            return response.text
-        
-        # Run the sync function in a thread to avoid blocking the event loop
+    async def _call_mistral(self, prompt: str) -> str:
+        """Call the Mistral API asynchronously"""
+        headers = {
+            "Authorization": f"Bearer {self.api_key}",
+            "Content-Type": "application/json"
+        }
+        payload = {
+            "model": self.model_name,
+            "messages": [
+                {"role": "system", "content": "You are an expert market analyst."},
+                {"role": "user", "content": prompt}
+            ],
+            "temperature": 0.7,
+            "max_tokens": 2048
+        }
+
+        def sync_post():
+            response = requests.post(self.api_url, headers=headers, json=payload, timeout=60)
+            response.raise_for_status()
+            data = response.json()
+            return data["choices"][0]["message"]["content"]
+
         loop = asyncio.get_event_loop()
-        text = await loop.run_in_executor(None, sync_generate)
-        
+        text = await loop.run_in_executor(None, sync_post)
         if not text:
-            raise RuntimeError("No content returned from Gemini API")
-        
+            raise RuntimeError("No content returned from Mistral API")
         return text

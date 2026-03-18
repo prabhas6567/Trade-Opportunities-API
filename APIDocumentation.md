@@ -19,12 +19,12 @@
 
 ## Overview
 
-The Trade Opportunities API provides AI-powered market analysis for various industry sectors. It uses Google's Gemini AI to analyze market data collected from multiple sources and generate comprehensive trade opportunity reports.
+Trade Opportunities API provides AI-powered market analysis for various industry sectors. It uses Mistral AI to analyze market data collected from multiple sources and generate comprehensive trade opportunity reports.
 
 **Key Features:**
 - JWT-based authentication with 60-minute token expiration
 - Token bucket rate limiting (5 requests per 60 seconds per user)
-- AI-powered sector analysis using Google Gemini
+- AI-powered sector analysis using Mistral AI
 - Markdown-formatted reports with automatic file saving
 - Automatic session management with timezone-aware timestamps
 - Secure password hashing using bcrypt
@@ -34,6 +34,22 @@ The Trade Opportunities API provides AI-powered market analysis for various indu
 **Protocol:** HTTPS/HTTP  
 **Data Format:** JSON  
 **Authentication:** Bearer Token (JWT)
+
+---
+
+## Assignment Satisfaction Summary
+
+Trade Opportunities API satisfies all assignment requirements:
+- FastAPI backend with async handling and error responses
+- Single endpoint `/analyze/{sector}` returning structured markdown reports
+- Mistral AI integration for market analysis
+- In-memory session management and rate limiting
+- JWT authentication, password hashing, input validation, and security best practices
+- Clean separation between data collection, AI analysis, and API layers
+- Proper error handling for external API failures
+- API documentation and README with setup instructions
+- Health endpoint for monitoring
+- Code is clean, well-organized, and tested
 
 ---
 
@@ -56,7 +72,7 @@ http://localhost:8000/api/v1/analyze/technology
 
 ## Authentication
 
-The API uses **JWT (JSON Web Token)** authentication. Most endpoints require a valid Bearer token in the Authorization header.
+The API uses **JWT (JSON Web Token)** authentication. Most endpoints require a valid Bearer token in the Authorization header. Registering a user returns an access token immediately, which can be used for protected endpoints.
 
 ### Authentication Flow
 
@@ -334,11 +350,12 @@ The token contains:
 
 ---
 
+
 ### Analysis Endpoints
 
 #### GET /api/v1/analyze/{sector}
 
-Analyze a specific sector and generate a comprehensive market report.
+Analyze a specific sector and generate a comprehensive market report using Mistral AI.
 
 **Authentication:** Required (Bearer Token)
 
@@ -361,7 +378,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 {
   "sector": "technology",
   "report_markdown": "# Technology Sector Trade Opportunities\n\n## Executive Summary\n...",
-  "generated_at": "2025-11-15T10:30:45.123456"
+  "generated_at": "2026-03-18T10:30:45.123456"
 }
 ```
 

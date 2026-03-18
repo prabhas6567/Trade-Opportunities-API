@@ -29,8 +29,9 @@ class Settings:
     RATE_LIMIT_REFILL_SECONDS: int = 60  # seconds
     
     # API Keys (for external services)
-    LLM_API_KEY: Optional[str] = os.getenv("LLM_API_KEY")
+    LLM_API_KEY: Optional[str] = os.getenv("MISTRAL_API_KEY")
     LLM_API_MODEL_NAME: str = os.getenv("LLM_MODEL_NAME")
+    LLM_API_URL: str = os.getenv("LLM_API_URL", "https://api.mistral.ai/v1/chat/completions")
     
     # Logging
     LOG_LEVEL: str = os.getenv("LOG_LEVEL", "INFO")

@@ -28,23 +28,20 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title=settings.APP_NAME,
         version=settings.APP_VERSION,
-        description="""
-        AI-powered API for analyzing trade opportunities across different sectors.
+        description=f"""
+        {settings.APP_NAME} is an AI-powered API for analyzing trade opportunities across different sectors.
         
         ## Quick Start
-        
         1. **Register** at `/api/v1/auth/register` - Get instant access token
-        2. **Authorize** - Click Authorize button, enter Registered username & password Ignore: Client credentials location section:
-        3. **Analyze** - Use `/api/v1/analyze/{sector}` to get AI market insights
+        2. **Authorize** - Click Authorize button, enter Registered username & password
+        3. **Analyze** - Use `/api/v1/analyze/{{sector}}` to get AI market insights
         
         ## Authentication
-        
         - Register returns an access token immediately
         - Token is valid for 60 minutes
         - Use Bearer token in requests or authorize via Swagger UI
         
         ## Rate Limiting
-        
         - 5 requests per 60 seconds per user
         - Tokens refill automatically
         """,
